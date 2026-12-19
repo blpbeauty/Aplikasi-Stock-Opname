@@ -98,7 +98,7 @@ function HistoryRecord({
             </span>
             <span className="text-[#487277]/45 shrink-0">•</span>
             <span className="h-[18px] px-1.5 rounded font-mono text-[10px] font-semibold bg-[#D5F4F3] border border-[#82D6D5]/75 text-[#0B666E] inline-flex items-center shrink-0 max-w-[92px] truncate tnum">
-              {entry.batch || "NO-BATCH"}
+              {entry.batch || "Tanpa batch"}
             </span>
             <span className="text-[#487277]/45 shrink-0">•</span>
             <span className="text-[11px] text-[#487277] truncate min-w-0">

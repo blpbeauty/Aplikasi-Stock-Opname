@@ -1406,7 +1406,7 @@ function InputPageContent() {
                               : "bg-[#D5F4F3] text-[#0B666E] border-[#82D6D5]/75 hover:bg-[#C2ECEB]"
                           }`}
                         >
-                          <span>{product.batch || "NO-BATCH"}</span>
+                          <span>{product.batch || "Tanpa batch"}</span>
                           <ChevronDownIcon className="w-3 h-3 opacity-75" />
                         </button>
 
@@ -1555,7 +1555,7 @@ function InputPageContent() {
           className="flex-[3] h-10 bg-[#16A34A] hover:bg-[#15803D] disabled:bg-[#D5EDED] disabled:text-[#5B8E92] disabled:shadow-none text-white font-semibold text-xs rounded-xl shadow-subtle flex items-center justify-center gap-1 active:scale-[0.98] transition-all duration-150 touch-manipulation"
         >
           <CheckIcon className="w-4 h-4" />
-          <span>{saving ? "…" : "Submit"}</span>
+          <span>{saving ? "Menyimpan…" : "Simpan"}</span>
         </button>
       </footer>
 
