@@ -220,21 +220,6 @@ export default function HistoryPage() {
     setExpandedGroups(new Set([location]));
   }, [currentHistory, user?.email]);
 
-  // Ekstraksi area grup seperti CEN/PARAS, CEN/PAYU
-  const areaGroups = useMemo(() => {
-    const groupMap = new Map<string, number>();
-    history.forEach((e) => {
-      const parts = String(e.location || "").split("/");
-      const groupKey = parts.length >= 2 ? parts.slice(0, 2).join("/") : parts[0];
-      if (groupKey) {
-        groupMap.set(groupKey, (groupMap.get(groupKey) || 0) + 1);
-      }
-    });
-    return Array.from(groupMap.entries())
-      .sort((a, b) => a[0].localeCompare(b[0]))
-      .map(([name, count]) => ({ name, count }));
-  }, [history]);
-
   const toggleLocation = (locName: string) => {
     setSelectedLocations((prev) => {
       const next = new Set(prev);
@@ -244,7 +229,7 @@ export default function HistoryPage() {
     });
   };
 
-  const filteredHistory = useMemo(() => {
+  const historyForPeriodAndSearch = useMemo(() => {
     let result = history;
 
     const now = Date.now();
@@ -270,27 +255,33 @@ export default function HistoryPage() {
       );
     }
 
-    if (selectedLocations.size > 0) {
-      result = result.filter((e) => {
-        for (const prefix of selectedLocations) {
-          if (
-            e.location === prefix ||
-            e.location.startsWith(prefix + "/") ||
-            e.location.startsWith(prefix)
-          ) {
-            return true;
-          }
-        }
-        return false;
-      });
-    }
-
     return [...result].sort((a, b) => {
       const ta = parseTimestamp(a.timestamp)?.getTime() || 0;
       const tb = parseTimestamp(b.timestamp)?.getTime() || 0;
       return tb - ta;
     });
-  }, [history, timeFilter, deferredSearchQuery, selectedLocations]);
+  }, [history, timeFilter, deferredSearchQuery]);
+
+  const getArea = (location: string) => String(location || "").split("/").slice(0, 2).join("/");
+  const areaGroups = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of history) {
+      const area = getArea(entry.location);
+      if (area) counts.set(area, 0);
+    }
+    for (const entry of historyForPeriodAndSearch) {
+      const area = getArea(entry.location);
+      if (area) counts.set(area, (counts.get(area) || 0) + 1);
+    }
+    return Array.from(counts, ([name, count]) => ({ name, count }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [history, historyForPeriodAndSearch]);
+  const filteredHistory = useMemo(
+    () => selectedLocations.size
+      ? historyForPeriodAndSearch.filter((entry) => selectedLocations.has(getArea(entry.location)))
+      : historyForPeriodAndSearch,
+    [historyForPeriodAndSearch, selectedLocations]
+  );
 
   // Grouped by location
   const groupedHistory = useMemo(() => {
@@ -567,7 +558,7 @@ export default function HistoryPage() {
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Cari nama barang, SKU, batch, lokasi…"
+              placeholder="Nama, SKU, batch, lokasi"
               autoComplete="off"
               className="w-full h-9 pl-9 pr-9 bg-white border border-[#9CE0DF]/85 rounded-xl text-[13px] text-[#0D3B40] placeholder:text-[#6B9498] focus:outline-none focus:border-[#0E838C] focus:ring-2 focus:ring-[#14B8A6]/20 transition-colors"
             />
@@ -583,12 +574,16 @@ export default function HistoryPage() {
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-1.5 overflow-x-auto hide-scrollbar">
+          <p className="text-xs text-[#355D62] leading-relaxed">
+            Periode {timeFilter === "week" ? "7" : "30"} hari terakhir · {new Date(Date.now() - (timeFilter === "week" ? 7 : 30) * 86400000).toLocaleDateString("id-ID")} – {new Date().toLocaleDateString("id-ID")}. Total mengikuti filter aktif.
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
             {/* Segmented Period Filter */}
             <div className="flex items-center p-0.5 bg-[#D8F3F2] border border-[#9BE0DF]/65 rounded-xl shrink-0 text-[11px] font-medium gap-0.5">
               <button
                 type="button"
                 onClick={() => setTimeFilter("week")}
+                aria-pressed={timeFilter === "week"}
                 className={`h-7 px-2.5 rounded-lg transition-colors active:scale-[0.98] ${
                   timeFilter === "week"
                     ? "bg-white text-[#0D3B40] font-semibold shadow-subtle"
@@ -600,6 +595,7 @@ export default function HistoryPage() {
               <button
                 type="button"
                 onClick={() => setTimeFilter("month")}
+                aria-pressed={timeFilter === "month"}
                 className={`h-7 px-2.5 rounded-lg transition-colors active:scale-[0.98] ${
                   timeFilter === "month"
                     ? "bg-white text-[#0D3B40] font-semibold shadow-subtle"
@@ -682,6 +678,7 @@ export default function HistoryPage() {
         {loading && history.length === 0 ? (
           <ListSkeleton rows={5} />
         ) : groupedHistory.length === 0 ? (
+          <div>
           <EmptyState
             icon={<ClipboardIcon className="w-5 h-5" />}
             title="Tidak ada hasil opname"
@@ -691,6 +688,12 @@ export default function HistoryPage() {
                 : "Belum ada produk yang dicatat pada periode ini."
             }
           />
+          {timeFilter === "week" && (
+            <button type="button" onClick={() => setTimeFilter("month")} className="mt-3 w-full min-h-12 rounded-xl border border-[#9CE0DF] bg-white text-sm font-semibold text-[#0B666E]">
+              Perluas pencarian ke 30 hari
+            </button>
+          )}
+          </div>
         ) : (
           groupedHistory.map(([loc, entries]) => {
             const totalQty = entries.reduce((sum, entry) => sum + (Number(entry.qty) || 0), 0);

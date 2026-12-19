@@ -408,7 +408,13 @@ function InputPageContent() {
     );
   };
 
-  const handleCloseAddForm = useCallback(() => setShowAddForm(false), []);
+  const handleCloseAddForm = useCallback(() => {
+    setShowAddForm(false);
+    setShowAddFormBatchModal(false);
+    setNoBatchConfirmed(false);
+    setNewProductForm({ productName: "", sku: "", batch: "", barcode: "", qty: 0 });
+    setNewProductFormula("");
+  }, []);
 
   const resolveProductNames = useCallback(async (query: string): Promise<Product[]> => {
     const q = query.trim().toLowerCase();
@@ -1110,7 +1116,7 @@ function InputPageContent() {
                 <ChevronLeftIcon className="w-4 h-4" />
               </button>
               <span className="text-[13px] font-bold text-[#0D3B40] tracking-tight truncate">
-                SO Central
+                Opname Rak
               </span>
             </div>
 
@@ -1137,7 +1143,7 @@ function InputPageContent() {
                   }`}
                 />
                 <span>
-                  {countedCount}/{allProducts.length}
+                  {countedCount}/{allProducts.length} SKU
                 </span>
               </div>
 
@@ -1164,23 +1170,26 @@ function InputPageContent() {
           </div>
 
           {/* Baris 2: Banner Kode Rak / Lokasi (Gradient Teal, Tanpa Truncate) */}
-          <div className="px-3 py-1.5 bg-gradient-to-r from-[#0E838C] to-[#14B8A6] text-white flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+          <div className="px-3 py-2 bg-[#0B7077] text-white flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <div className="flex items-center gap-1.5 max-w-full">
               <span className="w-1.5 h-1.5 rounded-full bg-[#A7F3D0] shrink-0" />
               <span className="text-[11px] font-semibold text-[#DCF7F6] uppercase tracking-wider shrink-0">
                 LOKASI:
               </span>
-              <span className="font-mono text-[13px] font-bold text-white tracking-wide break-words tnum">
+              <span className="font-mono text-[13px] font-bold text-white tracking-wide min-w-0 break-all tnum">
                 {location}
               </span>
             </div>
 
             <div className="text-[11px] font-mono text-[#DCF7F6] shrink-0 tnum">
-              Total: <strong className="text-white font-bold">{totalItems}</strong> Pcs
+              Sesi ini: <strong className="text-white font-bold">{totalItems}</strong> pcs
             </div>
           </div>
         </header>
 
+        <p className="px-3 py-2 text-xs leading-relaxed text-[#355D62] bg-white border-b border-[#CBEEED]">
+          {draftRestored ? "Melanjutkan draft hitungan." : "Sesi hitung baru."} {countedCount} dari {allProducts.length} SKU dihitung. Angka sesi ini adalah hasil input Anda, bukan stok sebelumnya.
+        </p>
         {/* Banner Error Draft (Hanya tampil jika ada kendala storage) */}
         {draftError && (
           <div

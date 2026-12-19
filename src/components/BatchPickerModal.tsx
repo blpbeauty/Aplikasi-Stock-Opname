@@ -107,7 +107,7 @@ export default function BatchPickerModal({
               id={titleId}
               className="text-sm font-extrabold text-[#0D3B40] tracking-wide uppercase leading-tight"
             >
-              PILIH BATCH
+              KONFIRMASI BATCH FISIK
             </h2>
             <p
               id={descId}
@@ -128,6 +128,9 @@ export default function BatchPickerModal({
 
         {/* Body */}
         <div className="p-3 space-y-2.5 overflow-y-auto flex-1">
+          <p className="text-xs leading-relaxed text-[#355D62] bg-[#EEFBFB] rounded-lg p-3">
+            Pilih batch yang ditemukan secara fisik di rak. Data sistem dapat berbeda karena pergerakan barang terbaru. Jika belum tersedia, gunakan Buat Batch Baru.
+          </p>
           {/* Tab Switcher: Batch Produk (N) vs + Buat Batch Baru */}
           <div className="grid grid-cols-2 gap-1.5">
             <button

@@ -338,13 +338,17 @@ export default function ScanDashboard() {
                     </span>
                   </div>
                 )}
-                onSelect={(l) => openLocation(l.locationCode)}
-                placeholder="Ketik kode rak (mis. A01-B02)…"
+                onSelect={(l) => setLocationCode(l.locationCode)}
+                placeholder="Ketik kode rak"
                 uppercase
                 minChars={1}
                 emptyText="Lokasi belum ada di Master Data"
                 className="flex-1"
               />
+            </div>
+          </div>
+
+          <div className="flex gap-1.5 pt-0.5">
               <button
                 type="button"
                 onClick={() => setShowLocationScanner(true)}
@@ -354,10 +358,6 @@ export default function ScanDashboard() {
               >
                 <CameraIcon className="w-4 h-4" />
               </button>
-            </div>
-          </div>
-
-          <div className="flex gap-1.5 pt-0.5">
             <button
               type="button"
               onClick={() => openLocation(locationCode)}

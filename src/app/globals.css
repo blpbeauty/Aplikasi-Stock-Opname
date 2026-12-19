@@ -2,6 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Mobile warehouse controls: readable labels and generous touch targets. */
+@layer utilities {
+  button { min-height: 44px; }
+  button[aria-label^="Edit detail"], button[aria-label^="Hapus "],
+  button[aria-label^="Tutup"], button[aria-label^="Pindai"],
+  button[aria-label^="Muat ulang"], button[aria-label^="Menu tindakan"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  input:not([type="checkbox"]), select { min-height: 44px; font-size: 16px; }
+  [data-history-row] h3 { font-size: 14px; line-height: 1.5; }
+  [data-history-row] > div > div:nth-child(2) { flex-wrap: wrap; row-gap: 6px; }
+  [data-history-row] > div > div:nth-child(2) > div:first-child {
+    flex-wrap: wrap;
+    overflow: visible;
+    line-height: 1.5;
+    min-width: 160px;
+  }
+  :is(button, a, input, select):focus-visible { outline: 2px solid #0B666E; outline-offset: 3px; }
+}
+
 :root {
   /* ── Soft Modern Aqua Pastel + Teal Pastel Cerah ──
      Canvas: Airy Aqua Pastel (#EBF9F9) + Pure Paper (#FFFFFF) + Aqua Recessed (#EEFBFB)

@@ -182,7 +182,7 @@ export default function ProfilePage() {
               {stats.discan}
             </p>
             <p className="text-[11px] font-medium text-[#487277] mt-0.5">
-              Rak Selesai
+              Rak Tercatat
             </p>
           </div>
           <div className="py-2.5 px-1.5 text-center">
@@ -190,7 +190,7 @@ export default function ProfilePage() {
               {stats.entries.toLocaleString("id-ID")}
             </p>
             <p className="text-[11px] font-medium text-[#487277] mt-0.5">
-              SKU Diinput
+              Entri Opname
             </p>
           </div>
           <div className="py-2.5 px-1.5 text-center">
@@ -221,9 +221,12 @@ export default function ProfilePage() {
             )}
           </div>
           <p className="text-[11px] text-[#487277] leading-snug">
-            Mode uji offline memakai database lokal perangkat (IndexedDB) dan menahan antrean kirim hingga dimatikan.
+            Hasil yang belum terkirim disimpan di perangkat ini. Gunakan Sinkronkan Data saat terhubung untuk memperbarui data aplikasi.
           </p>
-          <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+          <div className="space-y-2 pt-0.5">
+            <details className="rounded-xl border border-[#CBEEED] p-2">
+              <summary className="min-h-11 flex items-center cursor-pointer text-xs font-semibold text-[#355D62]">Pengujian koneksi (opsional)</summary>
+              <p className="mb-2 text-xs text-[#355D62]">Mode uji menahan pengiriman data sampai dimatikan kembali.</p>
             <button
               type="button"
               disabled={!isReady}
@@ -236,15 +239,16 @@ export default function ProfilePage() {
             >
               {testingOffline ? "Akhiri Uji Offline" : "Uji Mode Offline"}
             </button>
+            </details>
 
             <button
               type="button"
               disabled={offline || isSyncing}
               onClick={() => void forceSync()}
-              className="h-9 px-2.5 rounded-xl border border-[#8ADBD9]/80 bg-[#EEFBFB] hover:bg-[#D5F4F3] text-[#0B666E] font-semibold text-[11px] flex items-center justify-center gap-1 disabled:opacity-40 transition-all active:scale-[0.98]"
+              className="w-full h-12 px-2.5 rounded-xl border border-[#8ADBD9]/80 bg-[#EEFBFB] hover:bg-[#D5F4F3] text-[#0B666E] font-semibold text-sm flex items-center justify-center gap-1 disabled:opacity-40 transition-all active:scale-[0.98]"
             >
               <RefreshIcon className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-              <span>{isSyncing ? "Mengunduh…" : "Sync Data"}</span>
+              <span>{isSyncing ? "Memperbarui…" : "Sinkronkan Data"}</span>
             </button>
           </div>
         </section>
